@@ -674,7 +674,7 @@ function prefsView(add){const p=S.prefs||{},cats=new Set(p.cats),shops=new Set(p
   budget=el('input',{placeholder:'e.g. 50',ariaLabel:'Shopping budget',inputMode:'decimal',value:p.budget||''}),
   g=places({country:S.country||'US',state:S.state,city:S.city},false);
  const done=keepIt=>{if(keepIt){S.prefs={cats:[...cats],shops:[...shops],brands:brands.value.trim(),budget:budget.value.replace(/[^0-9.]/g,'')};S.state=g.state;S.city=g.city.value.trim();S.country=g.state||S.city||g.country!=='US'?g.country:'';V.max=S.prefs.budget}S.user.onboarded=true;save();go({tab:V.tab==='prefs'?'me':'home'})};
- add(h2(S.user.onboarded?'Your preferences':'Make it yours'),txt('All optional. You can change these later.','m'),btn(document.documentElement.dataset.theme==='light'?'Use dark mode':'Use light mode',()=>{S.theme=document.documentElement.dataset.theme==='light'?'dark':'light';save();setTheme();draw()},'wfull gap'),
+ add(h2('Your preferences'),txt('All optional. You can change these later.','m'),btn(document.documentElement.dataset.theme==='light'?'Use dark mode':'Use light mode',()=>{S.theme=document.documentElement.dataset.theme==='light'?'dark':'light';save();setTheme();draw()},'wfull gap'),
   h2('Favorite categories'),chips(Object.keys(CATS),cats,c=>ICON[c]+' '+c),h2('Brands you like'),brands,h2('Usual budget per item ($)'),budget,h2('Where you like to shop'),chips(Object.keys(RETAIL),shops),h2('Your area'),...g.all,
   btn('Save preferences',()=>done(true),'buy wfull'),btn('Skip for now',()=>done(false),'wfull gap'))}
 
@@ -708,12 +708,11 @@ function meView(add){const u=S.user,mine=S.items.filter(i=>i.reviews.some(r=>r.m
    keep(null);try{localStorage.removeItem(KEY)}catch(e){}S={custom:{cats:[],subs:[]},items:[],ups:{},hidden:{},rank:{},saved:{},models:{},recent:[],comparisons:[],owned:{},requests:[],prefs:{},country:'',state:'',city:'',theme:S.theme};V.cmp=[];V.max='';loadCustom();go({tab:'home',auth:'welcome'})},'wfull gap'+(V.wipe?' on':'')))}
 const PERSON='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
 
-function draw(){if(V.link&&signedIn()&&S.user.onboarded)setTimeout(openLink);app.replaceChildren();const add=(...x)=>app.append(...x.flat(3).filter(x=>x!=null&&x!==false&&x!==''));
+function draw(){if(V.link&&signedIn())setTimeout(openLink);app.replaceChildren();const add=(...x)=>app.append(...x.flat(3).filter(x=>x!=null&&x!==false&&x!==''));
  const legal=V.auth==='terms'||V.auth==='privacy',inn=signedIn(),guest=false;
  const gate=legal||V.auth==='newpass'||(!inn&&(!guest||!!V.auth));
- nav.hidden=gate||(inn&&!S.user.onboarded);
+ nav.hidden=gate;
  if(gate)return authView(add);
- if(inn&&!S.user.onboarded)return prefsView(add);
  if(guest&&(V.tab==='me'||V.tab==='prefs'))V.tab='home';
  ({contrib:contribView,home:homeView,compare:compareView,me:meView,prefs:prefsView})[V.tab](add);
  const me=guest?btn('Create Account',join):btn('My Account',()=>go({tab:'me'}),V.tab==='me'||V.tab==='prefs'?'sel':'');me.insertAdjacentHTML('afterbegin',PERSON);
